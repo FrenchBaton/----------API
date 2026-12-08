@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Поиск фильмов</title>
+
+    <style>
+        #movie {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        img {
+            width: 200px;
+        }
+
+        .hight{
+            color: green;
+        }
+        .middle{
+            color: rgb(144, 108, 24);
+        }
+        .low{
+            color: rgb(135, 16, 16);
+        }
+    </style>
+</head>
+<body>
+
+<h2>Поиск фильма</h2>
+
+<input type="text" id="title" placeholder="Например: Avatar">
+
+<button>
+    Найти
+</button>
+
+<div id="movie"></div>
+<div id="ditail"></div>
+
+<script>
+    function showMovieInfo(el,info,cl){
+        el.innerHTML = `
+            <img src="${info.Poster}">
+            <div>
+                <h3>${info.Title}</h3>
+                <p><b>Год:</b> ${info.Year}</p>
+                <p><b>Жанр:</b> ${info.Genre}</p>
+                <p><b>IMDb: <span class="${cl}">${info.imdbRating}</span></b></p>
+                <p><b>Режиссер:</b> ${info.Director}</p>
+                <p><b>Актеры:</b> ${info.Actors}</p>
+                <br>
+                <p><b>Описание</b></p>
+                <p>${info.Plot}</p>
+            </div>
+        `;
+    }
+
+    function showDitaileInfo(el,info){
+        el.innerHTML = `
+            <div>
+                <h3>Другие детали</h3>
+                <p><b>Год:</b> ${info.Year}</p>
+                <p><b>Cтрана:</b> ${info.Country}</p>
+                <p><b>Продолжительность фильма:</b> ${info.Runtime}</p>
+            </div>
+        `;
+    }
+
+    function showError(el,err){
+        if(err != 200){
+            el.innerHTML = `
+                <div>
+                    <h3>Ошибка ${err}</h3>
+                </div>
+            `;
+        }
+        else{
+            el.innerHTML = `
+                <div>
+                    <h3>Фильм не найден</h3>
+                </div>
+            `;
+        }
+        
+    }
+
+    let b = document.querySelector("button")
+    let input = document.getElementById("title")
+    let movieEl = document.getElementById("movie")
+    let ditailEl = document.getElementById("ditail")
+
+    b.addEventListener('click', ()=>{
+        if(input.value == '') {return}
+        searchMovie()
+    });
+
+    input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            searchMovie()
+        }
+    });
+
+    
+
+async function searchMovie() {
+
+    const title = input.value;
+
+    movieEl.innerHTML = 'Поиск данных...'
+    const response = await fetch(
+        `https://www.omdbapi.com/?t=${title}&apikey=e0d9d715`
+    );
+
+    const movie = await response.json();
+    
+
+    if(movie.Title == undefined){
+        ditailEl.innerHTML = ''
+        showError(movieEl, response.status)
+    }
+    else{
+        let col = (movie.imdbRating > 8.0)?("hight"):(movie.imdbRating > 6.0)?("middle"):("low")
+        showMovieInfo(movieEl,movie,col)
+        showDitaileInfo(ditailEl,movie)
+    }
+    
+}
+
+</script>
+
+</body>
+</html>
+
+
+<!-- 
+Практическая работа. Использование внешнего API для поиска фильмов
+Задание:
+
+Создайте веб-страницу, которая позволяет пользователю искать информацию о фильмах с использованием стороннего API.
+
+Требования
+Создать текстовое поле для ввода названия фильма.
+Создать кнопку «Поиск».
+При нажатии на кнопку отправить запрос к API:
+
+
+https://www.omdbapi.com/?apikey=ВАШ_КЛЮЧ&t=НазваниеФильма
+Получить данные в формате JSON.
+Вывести на страницу:
++ постер фильма;
++ название;
++ год выпуска;
++ жанр;
++ режиссера;
++ рейтинг IMDb;
++ краткое описание.
++ Если фильм не найден, вывести сообщение: Фильм не найден
+
+
++ Обработать возможные ошибки загрузки данных.
+
+
++ Вывести список актеров фильма.
+
++ Добавить возможность поиска по нажатию клавиши Enter.
+
++ Изменить цвет рейтинга:
+  выше 8.0 - зеленый;
+  от 6.0 до 8.0 - оранжевый;
+ 
+  ниже 6.0 - красный.
+
++ Вывести год, страну производства и продолжительность фильма в отдельном блоке.
++ Добавить индикатор загрузки «Поиск данных...».
+
+
+
+
+-->
